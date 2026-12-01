@@ -42,3 +42,20 @@ test("withCanonicalIdsForAzure > serves Cohere Embed v4, which models.dev only l
   expect(loadBundledCatalog("azure", provider)["cohere/embed-v4.0"]?.providers).toEqual(["azure"]);
   expect(provider.embeddingModel("cohere/embed-v4.0").modelId).toBe("embed-v4.0");
 });
+
+test("withCanonicalIdsForAzure > serves OpenAI and MAI transcription models", () => {
+  const provider = withCanonicalIdsForAzure(azure);
+  const catalog = loadBundledCatalog("azure", provider);
+  for (const id of [
+    "openai/gpt-transcribe",
+    "openai/gpt-4o-transcribe",
+    "openai/gpt-4o-mini-transcribe",
+    "openai/whisper-1",
+    "microsoft/mai-transcribe-2",
+  ] as const) {
+    expect(catalog[id]?.providers, id).toEqual(["azure"]);
+  }
+  // Azure's Whisper model is named `whisper`.
+  expect(provider.transcriptionModel("openai/whisper-1").modelId).toBe("whisper");
+  expect(provider.transcriptionModel("openai/gpt-transcribe").modelId).toBe("gpt-transcribe");
+});

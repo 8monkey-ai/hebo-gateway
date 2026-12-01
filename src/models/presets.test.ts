@@ -75,6 +75,21 @@ describe("bundled model families", () => {
     expect(catalog["cohere/embed-v4.0"]?.providers).toEqual(["cohere", "bedrock", "azure"]);
   });
 
+  test("OpenAI transcription models are served by OpenAI, then Azure", () => {
+    const catalog = createModelCatalog(defineModelCatalog(openai.gpt.transcription), providers, {
+      source: false,
+    }).current!;
+    for (const id of [
+      "openai/gpt-transcribe",
+      "openai/gpt-4o-transcribe",
+      "openai/gpt-4o-mini-transcribe",
+    ] as const) {
+      expect(catalog[id]?.providers, id).toEqual(["openai", "azure"]);
+    }
+    // Realtime API only on Azure.
+    expect(catalog["openai/gpt-live-transcribe"]?.providers).toEqual(["openai"]);
+  });
+
   test("gpt-oss leaves the Safeguard classifiers to their own family", () => {
     expect(ids(openai.gptOss.all)).toEqual(["openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
     expect(ids(openai.gptOss.latest)).toEqual(["openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
