@@ -126,6 +126,39 @@ export function parseFileDataInput(value: string): { data: string | URL; mediaTy
   return { data: url };
 }
 
+// Extensions of the file types providers commonly accept as remote files.
+const FILE_EXTENSION_MEDIA_TYPES = new Map([
+  ["pdf", "application/pdf"],
+  ["txt", "text/plain"],
+  ["md", "text/markdown"],
+  ["csv", "text/csv"],
+  ["html", "text/html"],
+  ["json", "application/json"],
+  ["png", "image/png"],
+  ["jpg", "image/jpeg"],
+  ["jpeg", "image/jpeg"],
+  ["gif", "image/gif"],
+  ["webp", "image/webp"],
+  ["mp3", "audio/mpeg"],
+  ["wav", "audio/wav"],
+]);
+
+const mediaTypeFromExtension = (name: string | undefined): string | undefined => {
+  if (!name) return undefined;
+  const dot = name.lastIndexOf(".");
+  return dot === -1 ? undefined : FILE_EXTENSION_MEDIA_TYPES.get(name.slice(dot + 1).toLowerCase());
+};
+
+/**
+ * Resolves the media type of a remote file that was sent without one, from the
+ * filename or the URL path extension. Falls back to the bare `application`
+ * top-level type rather than `application/octet-stream`: a partial type lets the
+ * AI SDK adopt the `Content-Type` of the downloaded file, while a full generic
+ * binary type is kept as-is and rejected by providers.
+ */
+export const inferRemoteFileMediaType = (url: URL, filename?: string): string =>
+  mediaTypeFromExtension(filename) ?? mediaTypeFromExtension(url.pathname) ?? "application";
+
 export function parseImageInput(url: string): { image: string | URL; mediaType?: string } {
   if (isDataUrl(url)) {
     const { mimeType, dataStart } = parseDataUrl(url);

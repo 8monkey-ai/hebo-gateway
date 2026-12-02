@@ -805,8 +805,65 @@ describe("Chat Completions Converters", () => {
           type: "file",
           data: new URL("https://example.com/report.pdf"),
           filename: "report.pdf",
-          mediaType: "application/octet-stream",
+          mediaType: "application/pdf",
         },
+      ]);
+    });
+
+    test.each([
+      [
+        "the URL extension",
+        { file_data: "https://example.com/files/report.PDF" },
+        "application/pdf",
+      ],
+      [
+        "the filename extension",
+        { file_data: "https://example.com/download?id=1", filename: "notes.csv" },
+        "text/csv",
+      ],
+      [
+        "an explicit media_type",
+        { file_data: "https://example.com/download?id=1", media_type: "application/pdf" },
+        "application/pdf",
+      ],
+      // A top-level type lets the AI SDK adopt the downloaded file's Content-Type.
+      [
+        "nothing (top-level fallback)",
+        { file_data: "https://example.com/download" },
+        "application",
+      ],
+    ])("should resolve a file_data remote URL media type from %s", (_, file, mediaType) => {
+      const result = convertToTextCallOptions({
+        messages: [{ role: "user", content: [{ type: "file", file }] }],
+      });
+
+      expect(result.messages[0]!.content).toEqual([
+        expect.objectContaining({ type: "file", data: new URL(file.file_data), mediaType }),
+      ]);
+    });
+
+    test("should let an explicit media_type override a file_data data URL or bare base64", () => {
+      const result = convertToTextCallOptions({
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "file",
+                file: {
+                  file_data: "data:application/octet-stream;base64,aGVsbG8=",
+                  media_type: "application/pdf",
+                },
+              },
+              { type: "file", file: { file_data: "aGVsbG8=", media_type: "text/plain" } },
+            ],
+          },
+        ],
+      });
+
+      expect(result.messages[0]!.content).toEqual([
+        expect.objectContaining({ mediaType: "application/pdf" }),
+        expect.objectContaining({ mediaType: "text/plain" }),
       ]);
     });
 

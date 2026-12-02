@@ -60,6 +60,9 @@ const ChatCompletionsFileInlineSchema = z.object({
 // Extension origin: OpenRouter — `file_data` is a data URL or a remote URL.
 const ChatCompletionsFileDataSchema = z.object({
   file_data: z.string(),
+  // Extension: overrides the media type of the data URL, or of a remote URL / bare
+  // base64 that carries none.
+  media_type: z.string().nullish().meta({ extension: true }),
   filename: z.string().nullish(),
 });
 

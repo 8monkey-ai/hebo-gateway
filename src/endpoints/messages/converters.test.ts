@@ -277,7 +277,7 @@ describe("Messages Converters", () => {
       const content = (messages[0] as { content: unknown[] }).content;
       const part = content[0] as { type: string; mediaType: string };
       expect(part.type).toBe("file");
-      expect(part.mediaType).toBe("application/octet-stream");
+      expect(part.mediaType).toBe("application/pdf");
     });
 
     test("should convert document block with text source", () => {
