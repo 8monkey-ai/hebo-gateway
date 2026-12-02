@@ -3,8 +3,7 @@ import { defineModelFamily } from "../family.ts";
 import type { ModelsDevCatalog, SnapshotIds } from "../types.ts";
 import snapshot from "./models-dev.json" with { type: "json" };
 
-// models.dev lists these on no gateway provider: OpenAI serves them, and Azure OpenAI serves
-// the `/audio/transcriptions` ones (its live / realtime models are Realtime API only).
+// models.dev lists these on no gateway provider: OpenAI and Azure serve them.
 const extras: ModelsDevCatalog = {
   "openai/gpt-transcribe": { providers: { openai: {}, azure: {} } },
   "openai/gpt-live-transcribe": { providers: { openai: {} } },
