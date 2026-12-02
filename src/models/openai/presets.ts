@@ -3,14 +3,14 @@ import { defineModelFamily } from "../family.ts";
 import type { ModelsDevCatalog, SnapshotIds } from "../types.ts";
 import snapshot from "./models-dev.json" with { type: "json" };
 
-// models.dev lists these on no gateway provider: OpenAI serves them.
+// models.dev lists these on no gateway provider: OpenAI and Azure serve them.
 const extras: ModelsDevCatalog = {
-  "openai/gpt-transcribe": { providers: { openai: {} } },
+  "openai/gpt-transcribe": { providers: { openai: {}, azure: {} } },
   "openai/gpt-live-transcribe": { providers: { openai: {} } },
-  "openai/gpt-4o-transcribe": { providers: { openai: {} } },
-  "openai/gpt-4o-mini-transcribe": { providers: { openai: {} } },
+  "openai/gpt-4o-transcribe": { providers: { openai: {}, azure: {} } },
+  "openai/gpt-4o-mini-transcribe": { providers: { openai: {}, azure: {} } },
   "openai/gpt-realtime-whisper": { providers: { openai: {} } },
-  "openai/whisper-1": { providers: { openai: {} } },
+  "openai/whisper-1": { providers: { openai: {}, azure: { id: "whisper" } } },
 };
 
 const lab = registerModels({
