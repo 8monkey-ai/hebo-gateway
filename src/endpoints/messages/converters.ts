@@ -300,7 +300,8 @@ function fromUserContentBlock(block: UserContentBlock): TextPart | FilePart | un
         const filePart: FilePart = {
           type: "file",
           data: new URL(block.source.url),
-          mediaType: "application/octet-stream",
+          // Anthropic only accepts PDFs as URL document sources.
+          mediaType: "application/pdf",
         };
         if (block.cache_control) {
           filePart.providerOptions = { unknown: { cache_control: block.cache_control } };

@@ -32,6 +32,7 @@ import {
   stripEmptyKeys,
   parseBase64,
   parseFileDataInput,
+  inferRemoteFileMediaType,
   parseImageInput,
   extractReasoningMetadata,
   GEMINI_REASONING_FORMAT,
@@ -377,7 +378,7 @@ export function fromChatCompletionsContent(content: ChatCompletionsContentPart[]
         const cacheControl = part.cache_control ?? undefined;
         const filename = file.filename ?? undefined;
         return "file_data" in file
-          ? fromFileDataPart(file.file_data, filename, cacheControl)
+          ? fromFileDataPart(file.file_data, file.media_type ?? undefined, filename, cacheControl)
           : fromFilePart(file.data, file.media_type, filename, cacheControl);
       }
       case "input_audio":
@@ -420,19 +421,30 @@ function fromImageUrlPart(url: string, cacheControl?: ChatCompletionsCacheContro
 /**
  * OpenRouter-style file part: `file_data` carries either a data URL (bytes plus
  * media type inline), a remote URL forwarded to the provider as-is, or bare
- * base64 with an unknown media type.
+ * base64. An explicit `media_type` wins; otherwise remote URLs infer one from
+ * the filename / URL extension.
  */
 function fromFileDataPart(
   fileData: string,
+  mediaType?: string,
   filename?: string,
   cacheControl?: ChatCompletionsCacheControl,
 ) {
-  const { data, mediaType } = parseFileDataInput(fileData);
+  const parsed = parseFileDataInput(fileData);
 
-  // The media type is unknown for remote URLs; fall back to a generic binary type.
-  return typeof data === "string"
-    ? fromFilePart(data, mediaType ?? DEFAULT_FILE_MEDIA_TYPE, filename, cacheControl)
-    : fromUrlFilePart(data, DEFAULT_FILE_MEDIA_TYPE, filename, cacheControl);
+  return typeof parsed.data === "string"
+    ? fromFilePart(
+        parsed.data,
+        mediaType ?? parsed.mediaType ?? DEFAULT_FILE_MEDIA_TYPE,
+        filename,
+        cacheControl,
+      )
+    : fromUrlFilePart(
+        parsed.data,
+        mediaType ?? inferRemoteFileMediaType(parsed.data, filename),
+        filename,
+        cacheControl,
+      );
 }
 
 function fromUrlFilePart(

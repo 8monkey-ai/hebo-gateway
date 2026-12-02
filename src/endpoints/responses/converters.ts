@@ -33,6 +33,7 @@ import {
   parseBase64,
   parseFileInput,
   parseImageInput,
+  inferRemoteFileMediaType,
   extractReasoningMetadata,
   type RuntimeContext,
   type TextCallOptions,
@@ -332,11 +333,13 @@ function fromInputContent(content: string | ResponsesInputContent[]): UserConten
         if (part.file_data !== undefined && part.file_data !== null) {
           result.push(fromFileInput(part.file_data, part.filename ?? undefined));
         } else if (part.file_url !== undefined && part.file_url !== null) {
+          const url = parseUrl(part.file_url);
+          const filename = part.filename ?? undefined;
           result.push({
             type: "file",
-            data: parseUrl(part.file_url),
-            filename: part.filename ?? undefined,
-            mediaType: "application/octet-stream",
+            data: url,
+            filename,
+            mediaType: inferRemoteFileMediaType(url, filename),
           });
         } else if (part.file_id !== undefined && part.file_id !== null) {
           result.push({

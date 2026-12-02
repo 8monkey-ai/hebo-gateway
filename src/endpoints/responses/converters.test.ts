@@ -402,6 +402,31 @@ describe("Responses Converters", () => {
         },
       });
     });
+
+    test("should infer the media type of an input_file file_url from its extension", () => {
+      const messages = convertToModelMessages([
+        {
+          type: "message",
+          role: "user",
+          content: [
+            { type: "input_file", file_url: "https://example.com/report.pdf" },
+            { type: "input_file", file_url: "https://example.com/download" },
+          ],
+        },
+      ] satisfies ResponsesInputItem[]);
+
+      expect((messages[0] as { content: unknown[] }).content).toEqual([
+        expect.objectContaining({
+          data: new URL("https://example.com/report.pdf"),
+          mediaType: "application/pdf",
+        }),
+        // A top-level type lets the AI SDK adopt the downloaded file's Content-Type.
+        expect.objectContaining({
+          data: new URL("https://example.com/download"),
+          mediaType: "application",
+        }),
+      ]);
+    });
   });
 
   describe("convertToTextCallOptions", () => {
