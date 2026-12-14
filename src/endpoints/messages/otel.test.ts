@@ -371,7 +371,7 @@ describe("Messages OTEL", () => {
     expect(attrs["gen_ai.response.id"]).toBe("msg_123");
     expect(attrs["gen_ai.response.finish_reasons"]).toEqual(["stop"]);
     expect(attrs["gen_ai.response.service_tier"]).toBe("standard_only");
-    expect(attrs["gen_ai.usage.input_tokens"]).toBe(10);
+    expect(attrs["gen_ai.usage.input_tokens"]).toBe(16); // 10 uncached + 4 cache read + 2 cache write
     expect(attrs["gen_ai.usage.output_tokens"]).toBe(20);
     expect(attrs["gen_ai.usage.cache_read.input_tokens"]).toBe(4);
     expect(attrs["gen_ai.usage.cache_creation.input_tokens"]).toBe(2);

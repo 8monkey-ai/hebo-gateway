@@ -545,8 +545,19 @@ export function mapStopReason(reason: FinishReason): MessagesStopReason {
 }
 
 export function mapUsage(usage?: LanguageModelUsage): MessagesUsage {
+  // Anthropic's input_tokens counts only the uncached part of the prompt, with cache reads
+  // and writes reported beside it. The AI SDK's inputTokens is the whole prompt.
+  const details = usage?.inputTokenDetails;
+  const uncached =
+    details?.noCacheTokens ??
+    (usage?.inputTokens === undefined
+      ? undefined
+      : Math.max(
+          0,
+          usage.inputTokens - (details?.cacheReadTokens ?? 0) - (details?.cacheWriteTokens ?? 0),
+        ));
   const result: MessagesUsage = {
-    input_tokens: usage?.inputTokens ?? 0,
+    input_tokens: uncached ?? 0,
     output_tokens: usage?.outputTokens ?? 0,
   };
 

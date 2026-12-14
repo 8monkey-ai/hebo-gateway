@@ -752,6 +752,34 @@ describe("Messages Converters", () => {
       expect(usage.cache_creation_input_tokens).toBe(10);
       expect(usage.cache_read_input_tokens).toBe(60);
     });
+
+    test("should leave cached tokens out of input_tokens, like Anthropic", () => {
+      // Anthropic reported input 3 + cache write 16813 + cache read 200; the AI SDK totals it.
+      const usage = mapUsage(
+        mockUsage({
+          inputTokens: 17016,
+          outputTokens: 1,
+          inputTokenDetails: { cacheReadTokens: 200, cacheWriteTokens: 16813, noCacheTokens: 3 },
+        }),
+      );
+      expect(usage).toEqual({
+        input_tokens: 3,
+        output_tokens: 1,
+        cache_creation_input_tokens: 16813,
+        cache_read_input_tokens: 200,
+      });
+    });
+
+    test("should derive uncached input_tokens when noCacheTokens is missing", () => {
+      const usage = mapUsage(
+        mockUsage({
+          inputTokens: 100,
+          outputTokens: 50,
+          inputTokenDetails: { cacheReadTokens: 60, cacheWriteTokens: 10, noCacheTokens: undefined },
+        }),
+      );
+      expect(usage.input_tokens).toBe(30);
+    });
   });
 
   describe("toMessages", () => {
@@ -1256,7 +1284,7 @@ describe("Messages Converters", () => {
       const messageDelta = events.find((e) => e.event === "message_delta");
       expect(messageDelta).toBeDefined();
       if (messageDelta?.event === "message_delta") {
-        expect(messageDelta.data.usage.input_tokens).toBe(16816);
+        expect(messageDelta.data.usage.input_tokens).toBe(3);
         expect(messageDelta.data.usage.output_tokens).toBe(1);
         expect(messageDelta.data.usage.cache_creation_input_tokens).toBe(16813);
         expect(messageDelta.data.usage.cache_read_input_tokens).toBe(0);
