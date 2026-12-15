@@ -191,7 +191,12 @@ export const getMessagesResponseAttributes = (
           ? [response.stop_reason]
           : [],
       "gen_ai.response.service_tier": response.service_tier,
-      "gen_ai.usage.input_tokens": response.usage?.input_tokens,
+      // The whole prompt, cached tokens included, as on /chat/completions.
+      "gen_ai.usage.input_tokens":
+        response.usage &&
+        response.usage.input_tokens +
+          (response.usage.cache_read_input_tokens ?? 0) +
+          (response.usage.cache_creation_input_tokens ?? 0),
       "gen_ai.usage.output_tokens": response.usage?.output_tokens,
       "gen_ai.usage.cache_read.input_tokens": response.usage?.cache_read_input_tokens,
       "gen_ai.usage.cache_creation.input_tokens": response.usage?.cache_creation_input_tokens,
