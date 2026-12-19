@@ -72,6 +72,7 @@ If priorities conflict, apply this order:
 - Test: `bun run test`
 - Lint: `bun run lint`
 - Format: `bun run format`
+- Lint, format and type check use Bun's built-in `bun lint`, `bun fmt` and `bun check` (configured by `.oxlintrc.json`, `.oxfmtrc.json` and `tsconfig.json`); no extra tooling packages are needed.
 - Do not run `bun run clean` unless explicitly requested (`git clean -fdx`).
 
 ## Change Workflow

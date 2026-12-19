@@ -631,8 +631,8 @@ test("bedrock middlewares > mid-conversation system turns reach InvokeModel", as
   ]);
 });
 
-test("bedrockReasoningMiddleware > rejects unsupported between_tools thinking", () => {
-  expect(
+test("bedrockReasoningMiddleware > rejects unsupported between_tools thinking", async () => {
+  await expect(
     transform(bedrockReasoningMiddleware, {
       providerOptions: { bedrock: { thinking: { type: "between_tools" } } },
     }),

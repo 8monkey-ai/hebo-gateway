@@ -6,6 +6,7 @@
     "module": "NodeNext",
     "moduleDetection": "force",
     "jsx": "react-jsx",
+    "types": ["bun"],
 
     // Node.js ESM resolution: relative imports use explicit `.ts` extensions,
     // rewritten to `.js` on emit so `dist/` loads natively in Node.js.
@@ -25,5 +26,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noPropertyAccessFromIndexSignature": true
-  }
+  },
+  "exclude": ["dist", "node_modules", "examples"]
 }
