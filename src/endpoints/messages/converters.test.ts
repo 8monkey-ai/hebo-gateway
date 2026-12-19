@@ -775,7 +775,11 @@ describe("Messages Converters", () => {
         mockUsage({
           inputTokens: 100,
           outputTokens: 50,
-          inputTokenDetails: { cacheReadTokens: 60, cacheWriteTokens: 10, noCacheTokens: undefined },
+          inputTokenDetails: {
+            cacheReadTokens: 60,
+            cacheWriteTokens: 10,
+            noCacheTokens: undefined,
+          },
         }),
       );
       expect(usage.input_tokens).toBe(30);

@@ -4,6 +4,8 @@
     "rootDir": "./src",
     "outDir": "./dist",
     "noEmit": false,
+    // Keep library code runtime-agnostic: no Bun globals in the published build.
+    "types": [],
     "declaration": true
   },
   "exclude": ["**/*.test.ts", "dist", "node_modules", "examples", "scripts", "test"]
